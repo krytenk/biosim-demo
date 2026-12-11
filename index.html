@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BioSim</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #e6f2fa; background: #08121b; font: 1rem system-ui, sans-serif; }
+  main { position: fixed; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .card { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 1.5rem; background: #08121b; }
+  .card[hidden] { display: none; }
+  h1 { margin: 0 0 1rem; }
+  button { min-height: 44px; border: 1px solid #82bce8; border-radius: .5rem; background: #10283a; color: inherit; font: inherit; padding: .5rem 1.25rem; }
+  a { color: #a6d6ff; }
+  .note { max-width: 38rem; margin: .65rem auto 0; font-size: .875rem; }
+  #portrait { display: none; }
+  @media (orientation: portrait) and (pointer: coarse) { #portrait { display: grid; } }
+</style>
+<main>
+  <canvas id="unity-canvas" tabindex="-1" aria-label="BioSim game"></canvas>
+  <section class="card" id="start">
+    <h1>BioSim</h1>
+    <button id="play">Play</button>
+    <p class="note">Free strategy demo. Start in London and follow your decisions to the global broadcast board.</p>
+    <p class="note">This demo sends no gameplay reports. Campaign saves are stored in this browser.</p>
+    <p class="note">City map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+    <p id="status" role="status"></p>
+  </section>
+  <section class="card" id="portrait"><p>Turn your phone sideways to play BioSim.</p></section>
+</main>
+<script>
+  const canvas = document.querySelector('#unity-canvas');
+  const play = document.querySelector('#play');
+  const status = document.querySelector('#status');
+  const start = document.querySelector('#start');
+  const script = document.createElement('script');
+
+  function failed(message) {
+    status.textContent = message;
+    play.disabled = false;
+  }
+
+  play.addEventListener('click', () => {
+    play.disabled = true;
+    status.textContent = 'Loading game…';
+    const launch = () => createUnityInstance(canvas, {
+      dataUrl: "Build/Web-Public-Demo.data",
+      frameworkUrl: "Build/Web-Public-Demo.framework.js",
+      codeUrl: "Build/Web-Public-Demo.wasm",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Hollow Lane Games",
+      productName: "BioSim",
+      productVersion: "0.11.0-demo",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+    }, progress => {
+      status.textContent = 'Loading game… ' + Math.round(progress * 100) + '%';
+    }).then(instance => {
+      if (matchMedia("(pointer: coarse)").matches)
+        instance.SendMessage("BioSim HUD", "EnableTouchLayout");
+      start.hidden = true;
+      canvas.focus();
+    }).catch(() => failed('The game could not start. Reload the page and try again.'));
+
+    if (typeof createUnityInstance === 'function') {
+      launch();
+    } else {
+      script.src = "Build/Web-Public-Demo.loader.js";
+      script.onload = launch;
+      script.onerror = () => {
+        script.remove();
+        failed('The game files did not load. Try again.');
+      };
+      document.head.appendChild(script);
+    }
+  });
+</script>
+</html>
