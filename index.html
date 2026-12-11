@@ -45,13 +45,13 @@
     play.disabled = true;
     status.textContent = 'Loading game…';
     const launch = () => createUnityInstance(canvas, {
-      dataUrl: "Build/Web-Public-Demo.data",
-      frameworkUrl: "Build/Web-Public-Demo.framework.js",
-      codeUrl: "Build/Web-Public-Demo.wasm",
+      dataUrl: "Build/Web-London-Storm.data",
+      frameworkUrl: "Build/Web-London-Storm.framework.js",
+      codeUrl: "Build/Web-London-Storm.wasm",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Hollow Lane Games",
       productName: "BioSim",
-      productVersion: "0.11.0-demo",
+      productVersion: "0.12.0-demo",
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
     }, progress => {
       status.textContent = 'Loading game… ' + Math.round(progress * 100) + '%';
@@ -65,7 +65,7 @@
     if (typeof createUnityInstance === 'function') {
       launch();
     } else {
-      script.src = "Build/Web-Public-Demo.loader.js";
+      script.src = "Build/Web-London-Storm.loader.js";
       script.onload = launch;
       script.onerror = () => {
         script.remove();
